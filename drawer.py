@@ -16,7 +16,9 @@ class Drawer:
         self.font = pg.font.SysFont(None, 36)
 
     def obstacle(self, obstacle: Obstacle):
-        self.rect((200, 0, 0), (obstacle.x, obstacle.y, obstacle.w, obstacle.h))
+        image = obstacle.image
+        scaled_image = pg.transform.scale(image, (obstacle.w, obstacle.h))
+        self.screen.blit(scaled_image, (obstacle.x, obstacle.y))
 
     def dino(self, dino: Dino):
         image = dino.current_image()

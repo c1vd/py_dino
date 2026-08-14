@@ -24,15 +24,15 @@ class Dino:
         self.vy = 0
 
 
-    def update(self, score: int):
-        self.vy += self.GRAVITY
-        self.y += self.vy
+    def update(self, score: int, frame_time: float):
+        self.vy += self.GRAVITY*60*frame_time
+        self.y += self.vy*60*frame_time
         # столкновение с землёй
         if self.y > self.GROUND_Y - self.h:
             self.y = self.GROUND_Y - self.h
             self.vy = 0
         if self.vy == 0:
-            self.counter += 1
+            self.counter += frame_time*60
             if self.counter >= 10/max(math.log(score + 1, 100), 1):
                 self.counter = 0
                 self.current_index = (self.current_index + 1)%2
