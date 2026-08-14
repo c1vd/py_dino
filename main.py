@@ -16,6 +16,7 @@ GROUND_Y = H - 60
 # ------------ Инициализация ------------
 
 drawer = Drawer(W, H)
+clock = pygame.time.Clock()
 
 # ------------ Переменные ------------
 dino = Dino(GROUND_Y, GRAVITY, JUMP_SPEED)
@@ -39,16 +40,16 @@ while running:
             dino.jump_cut()
 
     # ---- логика ----
-    dino.update()
+    dino.update(round(score))  # noqa: RUF057
     for obs in obstacles[:]:          # копия списка для безопасного удаления
         obs.update()
         if obs.off_screen():
             obstacles.remove(obs)
-        elif obs.rect().colliderect(dino.rect()):
+        elif obs.rect().colliderect(dino.hitbox()):
             # GAME OVER
-            text = drawer.font.render(f"Game Over! Score: {score}", True, (255, 255, 255))
+            text = drawer.font.render(f"Game Over! Score: {round(score)}", True, (255, 255, 255))  # noqa: RUF057
             drawer.screen.blit(text, (W // 2 - 120, H // 2))
-            pygame.display.flip()
+            drawer.flip()
             pygame.time.wait(2000)
             running = False
         else:
@@ -56,7 +57,7 @@ while running:
 
     # ---- отрисовка ----
     drawer.screen.fill((135, 206, 235))        # небо
-    pygame.draw.rect(drawer.screen, (139, 69, 19), (0, GROUND_Y, W, H - GROUND_Y))  # земля
+    drawer.rect((139, 69, 19), (0, GROUND_Y, W, H - GROUND_Y))  # земля
     drawer.dino(dino)
     for obs in obstacles:
         drawer.obstacle(obs)
@@ -64,8 +65,8 @@ while running:
     score_text = drawer.font.render(f"Score: {int(score)}", True, (255, 255, 255))
     drawer.screen.blit(score_text, (10, 10))
 
-    pygame.display.flip()
-    drawer.clock.tick(FPS)
+    drawer.flip()
+    clock.tick(FPS)
 
 pygame.quit()
 sys.exit()

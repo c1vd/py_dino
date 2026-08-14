@@ -1,3 +1,5 @@
+import math
+
 import pygame
 
 
@@ -7,17 +9,37 @@ class Dino:
         self.GRAVITY = GRAVITY
         self.JUMP_SPEED = JUMP_SPEED
 
+        self.images = [
+            pygame.image.load("dino1.png").convert_alpha(),
+            pygame.image.load("dino2.png").convert_alpha(),
+            pygame.image.load("dino0.png").convert_alpha()
+        ]
+
+        self.current_index = 1
+
+        self.counter = 0
+
         self.x, self.y = 60, GROUND_Y - 50
         self.w, self.h = 50, 50
         self.vy = 0
 
-    def update(self):
+
+    def update(self, score: int):
         self.vy += self.GRAVITY
         self.y += self.vy
         # столкновение с землёй
         if self.y > self.GROUND_Y - self.h:
             self.y = self.GROUND_Y - self.h
             self.vy = 0
+        if self.vy == 0:
+            self.counter += 1
+            if self.counter >= 10/max(math.log(score + 1, 100), 1):
+                self.counter = 0
+                self.current_index = (self.current_index + 1)%2
+        else:
+            self.current_index = 2
+
+        
 
     def jump(self):
         if self.vy == 0:          # прыгаем только на земле
@@ -27,5 +49,9 @@ class Dino:
         if self.vy < 0:
             self.vy *= 0.5
 
-    def rect(self):
+    def hitbox(self):
         return pygame.Rect(self.x, self.y, self.w, self.h)
+
+    def current_image(self):
+        return self.images[self.current_index]
+    

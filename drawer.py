@@ -13,12 +13,19 @@ class Drawer:
 
         self.screen = pg.display.set_mode((width, height))
 
-        self.clock = pg.time.Clock()
-
         self.font = pg.font.SysFont(None, 36)
 
     def obstacle(self, obstacle: Obstacle):
-        pg.draw.rect(self.screen, (200, 0, 0), (obstacle.x, obstacle.y, obstacle.w, obstacle.h))
+        self.rect((200, 0, 0), (obstacle.x, obstacle.y, obstacle.w, obstacle.h))
 
     def dino(self, dino: Dino):
-        pg.draw.rect(self.screen, (34, 139, 34), (dino.x, dino.y, dino.w, dino.h))
+        image = dino.current_image()
+        tg_image = image.get_height()/image.get_width()
+        scaled_image = pg.transform.scale(image, (dino.w, dino.w*tg_image))
+        self.screen.blit(scaled_image, (dino.x, dino.y))
+
+    def rect(self, color, rect):
+        pg.draw.rect(self.screen, color, rect)
+
+    def flip(self):
+        pg.display.flip()
